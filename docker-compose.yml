@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_DB: tracker, POSTGRES_USER: tracker, POSTGRES_PASSWORD: tracker }
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "tracker"], interval: 3s, retries: 10 }
+  api:
+    build: ./backend
+    environment: { DB_URL: "jdbc:postgresql://db:5432/tracker", ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}" }
+    ports: ["8080:8080"]
+    depends_on: { db: { condition: service_healthy } }
+volumes: { dbdata: {} }
